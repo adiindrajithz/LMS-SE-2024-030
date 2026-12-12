@@ -78,6 +78,15 @@ public class Library {
         }
     }
 
+    public boolean hasItem(String itemId) {
+        for (LibraryItem i : items) {
+            if (i.getId().equals(itemId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void printMembersByActivity() {
         List<Member> sorted = new ArrayList<>(members);
         Collections.sort(sorted);
