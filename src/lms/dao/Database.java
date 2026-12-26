@@ -18,6 +18,14 @@ public final class Database {
     }
 
     public static Connection getConnection() throws SQLException {
+        // Register explicitly so the driver is available even when JDBC service
+        // discovery is not performed by the IDE's application class loader.
+        try {
+            Class.forName("org.sqlite.JDBC");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("SQLite JDBC driver is missing from the runtime classpath", e);
+        }
+
         Connection con = DriverManager.getConnection(url());
         if (url().startsWith("jdbc:sqlite:")) {
             try (Statement st = con.createStatement()) {

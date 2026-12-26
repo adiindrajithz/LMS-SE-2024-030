@@ -32,3 +32,4 @@ bin/
 .idea/
 lib/*.jar
 lms.db
+lms-SE-2024-030.iml
