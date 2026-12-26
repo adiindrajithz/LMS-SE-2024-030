@@ -24,7 +24,9 @@ public class MainFrame extends JFrame {
     private final JButton addButton = new JButton("Add Item");
     private final JButton borrowButton = new JButton("Borrow");
     private final JButton returnButton = new JButton("Return");
+    private final JButton newMemberButton = new JButton("New Member...");
     private final JButton reportButton = new JButton("Loan Report");
+    private final JButton historyButton = new JButton("Loan History");
     private final JTextField searchField = new JTextField(16);
     private final JButton searchButton = new JButton("Search");
 
@@ -58,6 +60,13 @@ public class MainFrame extends JFrame {
         west.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 4));
         west.add(form, BorderLayout.NORTH);
 
+        JPanel libraryPanel = new JPanel(new GridLayout(0, 1, 6, 8));
+        libraryPanel.setBorder(BorderFactory.createTitledBorder("Library"));
+        libraryPanel.add(newMemberButton);
+        libraryPanel.add(reportButton);
+        libraryPanel.add(historyButton);
+        west.add(libraryPanel, BorderLayout.CENTER);
+
         // ---- title (NORTH) ----
         JLabel heading = new JLabel("Library Management System", SwingConstants.CENTER);
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 20f));
@@ -76,7 +85,6 @@ public class MainFrame extends JFrame {
         buttons.add(memberBox);
         buttons.add(borrowButton);
         buttons.add(returnButton);
-        buttons.add(reportButton);
         JPanel south = new JPanel(new BorderLayout());
         south.add(statusLabel, BorderLayout.WEST);
         south.add(buttons, BorderLayout.EAST);
@@ -104,10 +112,12 @@ public class MainFrame extends JFrame {
         addButton.addActionListener(e -> onAdd());
         borrowButton.addActionListener(e -> onBorrow());
         returnButton.addActionListener(e -> onReturn());
-        searchButton.addActionListener(e -> refreshTable());
-        searchField.addActionListener(e -> refreshTable());   // Enter key
+        newMemberButton.addActionListener(e -> onAddMember());
         reportButton.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 controller.loanReport(), "Loan report", JOptionPane.INFORMATION_MESSAGE));
+        historyButton.addActionListener(e -> onLoanHistory());
+        searchButton.addActionListener(e -> refreshTable());
+        searchField.addActionListener(e -> refreshTable());   // Enter key
     }
 
     private void onAdd() {
@@ -147,6 +157,57 @@ public class MainFrame extends JFrame {
         } catch (ItemNotAvailableException ex) {
             showError("Cannot return", ex.getMessage());
         }
+    }
+
+    private void onAddMember() {
+        JTextField memberIdField = new JTextField(14);
+        JTextField nameField = new JTextField(14);
+        JComboBox<String> memberTypeBox = new JComboBox<>(new String[]{"Student", "Staff"});
+
+        JPanel form = new JPanel(new GridLayout(0, 2, 6, 8));
+        form.add(new JLabel("Member type:"));
+        form.add(memberTypeBox);
+        form.add(new JLabel("Member ID:"));
+        form.add(memberIdField);
+        form.add(new JLabel("Name:"));
+        form.add(nameField);
+
+        int choice = JOptionPane.showConfirmDialog(this, form, "Add member",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION) return;
+
+        String id = memberIdField.getText().trim();
+        String name = nameField.getText().trim();
+        try {
+            controller.addMember((String) memberTypeBox.getSelectedItem(), id, name);
+            loadMembers();
+            memberBox.setSelectedItem(id + " - " + name);
+            setStatus("Added member " + name);
+        } catch (IllegalArgumentException ex) {
+            showError("Cannot add member", ex.getMessage());
+        }
+    }
+
+    private void onLoanHistory() {
+        var rows = controller.loanHistory();
+        if (rows.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No loan history yet.", "Loan history",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        String[] columns = {"Borrowed at", "Item", "Member", "Returned at"};
+        DefaultTableModel historyModel = new DefaultTableModel(columns, 0) {
+            @Override public boolean isCellEditable(int row, int col) { return false; }
+        };
+        for (String[] row : rows) historyModel.addRow(row);
+
+        JTable historyTable = new JTable(historyModel);
+        historyTable.setFillsViewportHeight(true);
+        JScrollPane scrollPane = new JScrollPane(historyTable);
+        scrollPane.setPreferredSize(new Dimension(680, 300));
+        JOptionPane.showMessageDialog(this, scrollPane, "Loan history",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     // ------------------------------------------------------------------
