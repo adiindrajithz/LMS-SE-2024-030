@@ -17,12 +17,12 @@ public class GuiMain {
         LoanDAO loanDAO = new LoanDAO();
         seedIfEmpty(itemDAO, memberDAO);
 
-        Library library = new Library();                  // MODEL
-        LibraryController controller =                    // CONTROLLER
+        Library library = new Library();
+        LibraryController controller =
                 new LibraryController(library, itemDAO, memberDAO, loanDAO);
         controller.loadFromDatabase();
 
-        SwingUtilities.invokeLater(() -> new MainFrame(controller).setVisible(true));   // VIEW
+        SwingUtilities.invokeLater(() -> new MainFrame(controller).setVisible(true));
     }
 
     private static void seedIfEmpty(ItemDAO itemDAO, MemberDAO memberDAO) {
