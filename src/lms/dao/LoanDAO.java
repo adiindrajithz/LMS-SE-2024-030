@@ -49,6 +49,22 @@ public class LoanDAO {
         return result;
     }
 
+    public int countOverdue(int loanDays) {
+        if (loanDays < 0) throw new IllegalArgumentException("Loan days cannot be negative");
+
+        String sql = "SELECT COUNT(*) FROM loans WHERE returned_at IS NULL AND borrowed_at < ?";
+        String cutoff = LocalDateTime.now().minusDays(loanDays).withNano(0).toString();
+        try (Connection con = Database.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, cutoff);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not count overdue loans", e);
+        }
+    }
+
     public List<String[]> history() {
         String sql = "SELECT l.borrowed_at, i.title, m.name, l.returned_at "
                 + "FROM loans l "

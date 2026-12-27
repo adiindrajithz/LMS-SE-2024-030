@@ -10,6 +10,8 @@ import java.util.List;
 
 public class LibraryController {
 
+    private static final int LOAN_DAYS = 14;
+
     private final Library library;
     private final ItemDAO itemDAO;
     private final MemberDAO memberDAO;
@@ -73,6 +75,10 @@ public class LibraryController {
     }
 
     public List<String[]> loanHistory() { return loanDAO.history(); }
+
+    public int countOverdue() { return loanDAO.countOverdue(LOAN_DAYS); }
+
+    public static int loanDays() { return LOAN_DAYS; }
 
     public List<LibraryItem> getItems() { return library.getItems(); }
 

@@ -112,7 +112,7 @@ public class MainFrame extends JFrame {
         wireEvents();
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1020, 480);
+        setSize(1020, 560);
         setLocationRelativeTo(null);
 
         loadMembers();
